@@ -12,7 +12,7 @@ import (
 // services that route calls or validate a form then refuse a real number.
 func TestRecentNANPAreaCodes(t *testing.T) {
 	areaCodesByRegion := map[string][]string{
-		"CA": {"257", "633", "879", "942"},
+		"CA": {"257", "273", "633", "879", "942"},
 		"US": {
 			"227", "235", "274", "324", "327", "329", "353", "363", "369",
 			"532", "645", "686", "728", "730", "738", "748", "821", "975",
@@ -47,6 +47,25 @@ func TestRecentNANPAreaCodes(t *testing.T) {
 					t.Errorf("Format NATIONAL = %q, want %q", got, want)
 				}
 			})
+		}
+	}
+}
+
+// A number dialled with its 1 from Canada is read with the region "CA". With
+// the metadata of October 2023, "19172340123" became +119172340123: Canada's
+// general pattern did not match 91X to 99X, so the 1 was kept as a digit.
+func TestDialledWithOneFromCanada(t *testing.T) {
+	for areaCode := 200; areaCode < 1000; areaCode++ {
+		dialled := fmt.Sprintf("1%d2340123", areaCode)
+		for _, region := range []string{"CA", "US"} {
+			num, err := Parse(dialled, region)
+			if err != nil {
+				t.Errorf("Parse(%s, %s): %v", dialled, region, err)
+				continue
+			}
+			if got := Format(num, E164); got != "+"+dialled {
+				t.Errorf("Parse(%s, %s) = %s, want +%s", dialled, region, got, dialled)
+			}
 		}
 	}
 }
