@@ -607,7 +607,7 @@ func Test_getMetadata(t *testing.T) {
 			cc:         49,
 			i18nPref:   "00",
 			natPref:    "0",
-			numFmtSize: 18,
+			numFmtSize: 19,
 		}, {
 			name:       "AR",
 			id:         "AR",
